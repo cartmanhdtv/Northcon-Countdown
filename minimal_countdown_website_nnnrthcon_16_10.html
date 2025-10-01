@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Northcon Countdown</title>
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --card: #121826;
+      --text: #e6eaf2;
+      --muted: #9aa6b2;
+      --accent: #8ab4ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 50% -10%, #162033, var(--bg));
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display: grid;
+      place-items: center;
+    }
+    .wrap {
+      width: min(940px, 92vw);
+      text-align: center;
+    }
+    h1 {
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin: 0 0 18px;
+    }
+    .when { color: var(--muted); font-size: 0.95rem; margin-bottom: 26px; }
+    .timer {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .unit {
+      background: linear-gradient(180deg, #172036, var(--card));
+      border: 1px solid #1d2740;
+      border-radius: 18px;
+      padding: 22px 12px;
+      box-shadow: 0 6px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .value { font-size: clamp(36px, 8vw, 72px); font-weight: 800; line-height: 1; }
+    .label { margin-top: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-size: 0.78rem; }
+    .foot { margin-top: 24px; color: var(--muted); font-size: .9rem; }
+    .done { font-size: clamp(22px, 4vw, 28px); color: var(--accent); margin-top: 18px; font-weight: 700; }
+    @media (max-width: 560px){ .timer{ grid-template-columns: repeat(2, 1fr);} }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Northcon Countdown</h1>
+    <div class="when" id="whenText"></div>
+
+    <section class="timer" aria-live="polite" aria-atomic="true">
+      <div class="unit"><div class="value" id="d">0</div><div class="label">Tage</div></div>
+      <div class="unit"><div class="value" id="h">0</div><div class="label">Stunden</div></div>
+      <div class="unit"><div class="value" id="m">0</div><div class="label">Minuten</div></div>
+      <div class="unit"><div class="value" id="s">0</div><div class="label">Sekunden</div></div>
+    </section>
+
+    <div class="done" id="done" hidden>Es ist so weit! 🚀</div>
+    <div class="foot" id="tz"></div>
+  </main>
+
+  <script>
+    // ======= Einstellungen =======
+    // Lokalzeit: 16.10.2025, 17:00 (Europa/Berlin – CEST)
+    const targetLocal = new Date(2025, 9, 16, 17, 0, 0); // Monate: 0=Jan, daher 9=Oktober
+
+    // ======= Anzeige für Datum/Zeit & Zeitzone =======
+    const whenText = document.getElementById('whenText');
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Lokale Zeitzone';
+    whenText.textContent = `Zielzeit: ${new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeStyle: 'short' }).format(targetLocal)} (${tz})`;
+    document.getElementById('tz').textContent = `Dein Gerät verwendet: ${tz}`;
+
+    const el = { d: document.getElementById('d'), h: document.getElementById('h'), m: document.getElementById('m'), s: document.getElementById('s'), done: document.getElementById('done') };
+
+    function update(){
+      const now = new Date();
+      let diff = targetLocal.getTime() - now.getTime();
+
+      if (diff <= 0){
+        diff = 0;
+        el.done.hidden = false;
+      } else {
+        el.done.hidden = true;
+      }
+
+      const sec = Math.floor(diff / 1000);
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const minutes = Math.floor((sec % 3600) / 60);
+      const seconds = sec % 60;
+
+      el.d.textContent = String(days);
+      el.h.textContent = String(hours).padStart(2, '0');
+      el.m.textContent = String(minutes).padStart(2, '0');
+      el.s.textContent = String(seconds).padStart(2, '0');
+    }
+
+    update();
+    setInterval(update, 1000);
+  </script>
+</body>
+</html>
